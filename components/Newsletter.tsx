@@ -1,24 +1,25 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
+import {
+  subscribeToNewsletter,
+  type SubscribeResult,
+} from "@/app/actions/newsletter";
 
 export default function Newsletter() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [honeypot, setHoneypot] = useState("");
+  const [result, setResult] = useState<SubscribeResult | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const looksValid = /^\S+@\S+\.\S+$/.test(email);
-    if (!looksValid) {
-      setStatus("error");
-      return;
-    }
-
-    // Later (Phase 2/3) we will send this to our back end
-    // and save it in the database.
-    setStatus("success");
-    setEmail("");
+    startTransition(async () => {
+      const response = await subscribeToNewsletter(email, honeypot);
+      setResult(response);
+      if (response.ok) setEmail("");
+    });
   }
 
   return (
@@ -49,22 +50,39 @@ export default function Newsletter() {
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
-              setStatus("idle");
+              setResult(null);
             }}
             placeholder="Enter your email address"
             className="flex-1 rounded-full bg-white px-6 py-3 text-sm text-ink placeholder:text-ink/50 focus:outline-none focus:ring-2 focus:ring-ink"
           />
+
+          {/* Honeypot: hidden from people, filled in by bots */}
+          <div
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+          >
+            <label htmlFor="newsletter-website">Leave this field empty</label>
+            <input
+              id="newsletter-website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(event) => setHoneypot(event.target.value)}
+            />
+          </div>
+
           <button
             type="submit"
-            className="rounded-full bg-ink px-8 py-3 text-sm font-semibold text-white transition hover:bg-black"
+            disabled={isPending}
+            className="rounded-full bg-ink px-8 py-3 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
           >
-            Subscribe
+            {isPending ? "Subscribing..." : "Subscribe"}
           </button>
         </form>
 
         <p aria-live="polite" className="mt-4 min-h-6 text-sm">
-          {status === "error" && "Please enter a valid email address."}
-          {status === "success" && "Thank you! You are on the list."}
+          {result?.message}
         </p>
       </div>
     </section>
