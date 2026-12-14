@@ -5,14 +5,14 @@ export default function Hero() {
   return (
     <section className="relative flex min-h-[calc(100vh-5rem)] items-center overflow-hidden">
       {/* Background photo */}
-      <Image
-        src="/images/painted-dog-walking.jpg"
-        alt="A young painted dog walking towards the camera"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
+     <Image
+  src="/images/painted-dog-running.jpg"
+  alt="Painted dog running in the daytime"
+  fill
+  priority
+  sizes="100vw"
+  className="object-cover object-[center_5%]"
+/>
 
       {/* Dark gradient so the text stays readable */}
       <div className="absolute inset-0 bg-linear-to-r from-ink/80 via-ink/40 to-transparent" />
